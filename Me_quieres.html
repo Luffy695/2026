@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <title>¿Me quieres?</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <style>
+        :root {
+            --bg-main: linear-gradient(125deg, #f3a683 0%, #f7d794 28%, #f8a5c2 68%, #e6678c 100%);
+            --card-bg: #fff9fb;
+            --pink: #e83e78;
+            --pink-dark: #c82860;
+            --no-bg: #7f8c8d;
+            --text-main: #b81d56;
+            --text-sub: #c96488;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: var(--bg-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Pantalla 1: Toca la pantalla */
+        #intro {
+            background: rgba(255, 250, 252, 0.94);
+            border-radius: 22px;
+            padding: 34px 28px;
+            max-width: 360px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 18px 40px rgba(130, 25, 65, 0.22);
+            cursor: pointer;
+            transition: transform 0.2s ease, opacity 0.25s ease;
+        }
+
+        #intro:hover {
+            transform: scale(1.02);
+        }
+
+        #intro h2 {
+            margin: 0 0 8px;
+            color: var(--text-main);
+            font-size: 1.55rem;
+            line-height: 1.25;
+        }
+
+        #intro p {
+            margin: 0 0 18px;
+            color: var(--text-sub);
+            font-size: 0.95rem;
+        }
+
+        #intro .hand {
+            font-size: 2.2rem;
+            display: inline-block;
+            animation: tap 1.1s ease-in-out infinite;
+        }
+
+        @keyframes tap {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
+        }
+
+        /* Pantalla 2: Tarjeta principal */
+        #card {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 20px 20px 24px;
+            width: 100%;
+            max-width: 370px;
+            min-height: 450px;
+            max-height: 92vh;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 45px rgba(120, 20, 58, 0.24);
+            text-align: center;
+        }
+
+        #card.active {
+            display: flex;
+        }
+
+        .media-box {
+            width: 175px;
+            height: 175px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #ffe3ec;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        #cat-media,
+        #cat-step-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        #cat-step-img {
+            display: none;
+        }
+
+        #question {
+            margin: 14px 0 4px;
+            color: var(--text-main);
+            font-size: 1.35rem;
+            font-weight: 800;
+            line-height: 1.25;
+            z-index: 3;
+        }
+
+        #subtitle {
+            margin: 0 0 16px;
+            color: var(--text-sub);
+            font-size: 0.85rem;
+            min-height: 1.2em;
+            z-index: 3;
+        }
+
+        #actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            flex: 1;
+            position: relative;
+            z-index: 4;
+        }
+
+        #yes-btn {
+            background: linear-gradient(180deg, #f04b86 0%, #d92662 100%);
+            color: #fff;
+            border: 0;
+            border-radius: 16px;
+            padding: 12px 24px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(217, 38, 98, 0.32);
+            transition: width 0.22s ease, height 0.22s ease, font-size 0.22s ease, border-radius 0.22s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            z-index: 5;
+        }
+
+        #yes-btn:active {
+            transform: scale(0.98);
+        }
+
+        #no-btn {
+            background: var(--no-bg);
+            color: #fff;
+            border: 0;
+            border-radius: 14px;
+            padding: 12px 22px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
+            transition: all 0.18s ease;
+            z-index: 15;
+            white-space: nowrap;
+        }
+
+        /* Pantalla 3: Final romántico con estrellas */
+        #final {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at top, #181028 0%, #090710 75%);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 50;
+            overflow: hidden;
+        }
+
+        #final.active {
+            display: flex;
+        }
+
+        .stars {
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(2px 2px at 12% 18%, #fff, transparent),
+                radial-gradient(1.5px 1.5px at 28% 72%, #ffd6e7, transparent),
+                radial-gradient(2px 2px at 45% 24%, #fff, transparent),
+                radial-gradient(1.5px 1.5px at 63% 81%, #fff, transparent),
+                radial-gradient(2px 2px at 78% 15%, #ffe6f0, transparent),
+                radial-gradient(2.5px 2.5px at 88% 58%, #fff, transparent),
+                radial-gradient(1.5px 1.5px at 20% 45%, #fff, transparent),
+                radial-gradient(2px 2px at 70% 42%, #ffd6e7, transparent);
+            background-size: 260px 260px;
+            animation: twinkle 4s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        @keyframes twinkle {
+            from { opacity: 0.55; }
+            to { opacity: 1; }
+        }
+
+        .side-heart {
+            position: absolute;
+            font-size: clamp(2.2rem, 6vw, 4rem);
+            filter: drop-shadow(0 0 14px rgba(255, 45, 110, 0.85));
+            animation: pulseHeart 1.4s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        .side-heart.left {
+            left: clamp(12px, 12vw, 180px);
+            top: 42%;
+        }
+
+        .side-heart.right {
+            right: clamp(12px, 12vw, 180px);
+            top: 48%;
+            animation-delay: 0.4s;
+        }
+
+        @keyframes pulseHeart {
+            from { transform: scale(0.92) rotate(-6deg); }
+            to { transform: scale(1.12) rotate(6deg); }
+        }
+
+        .final-card {
+            position: relative;
+            z-index: 5;
+            max-width: 370px;
+            width: 100%;
+            background: rgba(26, 20, 38, 0.9);
+            border: 1.5px solid rgba(255, 120, 175, 0.55);
+            border-radius: 24px;
+            padding: 24px 20px;
+            text-align: center;
+            color: #fff;
+            box-shadow: 0 0 35px rgba(255, 77, 136, 0.35);
+        }
+
+        .final-card h2 {
+            margin: 0 0 12px;
+            font-size: 1.5rem;
+            color: #ff9ec4;
+        }
+
+        .final-card p {
+            margin: 0 0 18px;
+            font-size: 0.92rem;
+            line-height: 1.45;
+            color: #f3e8f0;
+        }
+
+        .final-cats {
+            background: linear-gradient(135deg, #2d1b2e, #4a2238);
+            border-radius: 16px;
+            padding: 14px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .final-cats img {
+            width: 170px;
+            height: 170px;
+            object-fit: contain;
+            border-radius: 12px;
+            display: block;
+            margin: 0 auto 8px;
+        }
+
+        .final-cats .caption {
+            font-size: 0.85rem;
+            color: #ffd1e3;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Pantalla inicial -->
+    <div id="intro" role="button" tabindex="0">
+        <h2>¡Hola! Tengo algo que decirte 💌</h2>
+        <p>Toca la pantalla</p>
+        <span class="hand">👆</span>
+    </div>
+
+    <!-- Tarjeta principal -->
+    <main id="card">
+        <div class="media-box">
+            <video id="cat-media" autoplay loop muted playsinline src="gatito.mp4"></video>
+            <img id="cat-step-img" src="nyehehhejejeje.jpg" alt="Gatito riéndose">
+        </div>
+
+        <h1 id="question">¿Me quieres? 🥺 👉 👈</h1>
+        <p id="subtitle">Prometo hacerte muy feliz 💖</p>
+
+        <div id="actions">
+            <button id="yes-btn" type="button">Sí 🥰</button>
+            <button id="no-btn" type="button">No 😳</button>
+        </div>
+    </main>
+
+    <!-- Pantalla final -->
+    <section id="final">
+        <div class="stars"></div>
+        <div class="side-heart left">❤️</div>
+        <div class="side-heart right">💖</div>
+
+        <div class="final-card">
+            <h2>Para mí... 💗</h2>
+            <p>
+                Gracias por llenar mis días de alegría y hacer que mi corazón lata más fuerte.
+                No hay nadie en el mundo con quien prefiera estar más que contigo. ¡Te quiero muchísimo! ✨💖
+            </p>
+            <div class="final-cats">
+                <img src="gatitos_final.jpg" alt="Gatitos abrazados">
+                <div class="caption">quiero estar contigo en todas</div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        (function () {
+            const intro = document.getElementById("intro");
+            const card = document.getElementById("card");
+            const actions = document.getElementById("actions");
+            const yesBtn = document.getElementById("yes-btn");
+            const noBtn = document.getElementById("no-btn");
+            const question = document.getElementById("question");
+            const subtitle = document.getElementById("subtitle");
+            const catMedia = document.getElementById("cat-media");
+            const catStepImg = document.getElementById("cat-step-img");
+            const finalScreen = document.getElementById("final");
+
+            const steps = [
+                {
+                    q: "¿Estás segura? 💔",
+                    sub: "No seas así :<",
+                    noText: "No 😳",
+                    noImg: false
+                },
+                {
+                    q: "¡No me hagas esto! 🤯",
+                    sub: "Te compraré flores...",
+                    noText: "No 🙄",
+                    noImg: false
+                },
+                {
+                    q: "¡No me dejas opcion! 👿",
+                    sub: "Ya no hay escapatoria",
+                    noText: "No",
+                    noImg: true
+                },
+                {
+                    q: "¡No me dejas opcion! 👿",
+                    sub: "Di que sí por favor",
+                    noText: "No",
+                    noImg: true
+                },
+                {
+                    q: "¡No me dejas opcion! 👿",
+                    sub: "Solo presiona el botón rosa",
+                    noText: "No",
+                    noImg: true
+                }
+            ];
+
+            let noCount = 0;
+
+            function openCard() {
+                intro.style.display = "none";
+                card.classList.add("active");
+                try {
+                    catMedia.muted = false;
+                    catMedia.play();
+                } catch (e) {}
+            }
+
+            intro.addEventListener("click", openCard);
+            intro.addEventListener("keydown", function (e) {
+                if (e.key === "Enter" || e.key === " ") openCard();
+            });
+
+            function updateButtons() {
+                const idx = Math.min(noCount - 1, steps.length - 1);
+                const current = steps[idx];
+
+                question.textContent = current.q;
+                subtitle.textContent = current.sub;
+                noBtn.textContent = current.noText;
+
+                if (current.noImg) {
+                    catMedia.style.display = "none";
+                    catStepImg.style.display = "block";
+                    try { catMedia.pause(); } catch (e) {}
+                } else {
+                    catStepImg.style.display = "none";
+                    catMedia.style.display = "block";
+                    try { catMedia.play(); } catch (e) {}
+                }
+
+                const boxRect = actions.getBoundingClientRect();
+                const growFactor = Math.min(noCount, 5);
+
+                if (noCount <= 2) {
+                    const w = 110 + growFactor * 48;
+                    const h = 48 + growFactor * 16;
+                    yesBtn.style.width = Math.min(w, boxRect.width * 0.65) + "px";
+                    yesBtn.style.height = Math.min(h, 90) + "px";
+                    yesBtn.style.fontSize = (1.05 + growFactor * 0.22) + "rem";
+                } else {
+                    yesBtn.style.position = "absolute";
+                    yesBtn.style.left = "50%";
+                    yesBtn.style.bottom = "0px";
+                    yesBtn.style.transform = "translateX(-50%)";
+                    const targetH = Math.min(boxRect.height, 92 + (noCount - 2) * 38);
+                    const targetW = Math.min(card.clientWidth - 24, 190 + (noCount - 2) * 42);
+                    yesBtn.style.width = targetW + "px";
+                    yesBtn.style.height = targetH + "px";
+                    yesBtn.style.borderRadius = noCount >= 5 ? "28px" : "18px";
+                    yesBtn.style.fontSize = Math.min(2.4, 1.45 + (noCount - 2) * 0.3) + "rem";
+
+                    noBtn.style.position = "absolute";
+                    noBtn.style.padding = "4px 9px";
+                    noBtn.style.fontSize = "0.68rem";
+                    noBtn.style.borderRadius = "999px";
+
+                    const positions = [
+                        { top: "8px", right: "8px", left: "auto" },
+                        { top: "6px", left: "50%", right: "auto", transform: "translateX(-50%)" },
+                        { top: "14px", left: "14px", right: "auto", transform: "none" },
+                        { top: "14px", right: "14px", left: "auto", transform: "none" }
+                    ];
+                    const pos = positions[(noCount - 3) % positions.length];
+                    noBtn.style.top = pos.top;
+                    noBtn.style.left = pos.left;
+                    noBtn.style.right = pos.right;
+                    noBtn.style.transform = pos.transform || "none";
+                }
+            }
+
+            noBtn.addEventListener("click", function () {
+                noCount++;
+                updateButtons();
+            });
+
+            yesBtn.addEventListener("click", function () {
+                try { catMedia.pause(); } catch (e) {}
+                finalScreen.classList.add("active");
+            });
+        })();
+    </script>
+</body>
+
+</html>
